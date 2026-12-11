@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI & Prompt Engineering Quiz</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root{--bg:#f3f1ff;--card:#ffffff;--tx:#1e1b3a;--mut:#6c6890;--pri:#6c4cf5;--pri2:#ec4899;--ok:#16a34a;--bad:#e11d48;--warn:#f59e0b;--bd:#e4e0f7;--soft:#f7f5ff;--sh:0 10px 40px rgba(108,76,245,.15)}
+@media(prefers-color-scheme:dark){:root{--bg:#0e0c1d;--card:#191631;--tx:#f1efff;--mut:#a29fc8;--bd:#2e2a52;--soft:#211e3f;--sh:0 10px 40px rgba(0,0,0,.4)}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:'Segoe UI',system-ui,Roboto,sans-serif;background:var(--bg);color:var(--tx);min-height:100vh;padding:18px;
+background-image:radial-gradient(circle at 10% 0%,rgba(108,76,245,.18),transparent 40%),radial-gradient(circle at 100% 100%,rgba(236,72,153,.15),transparent 40%);background-attachment:fixed}
+.wrap{max-width:760px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:22px;padding:26px;box-shadow:var(--sh);margin-bottom:18px;animation:up .4s ease}
+@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.hide{display:none!important}
+.grad{background:linear-gradient(135deg,var(--pri),var(--pri2));-webkit-background-clip:text;background-clip:text;color:transparent}
+h1{font-size:clamp(26px,5vw,36px);margin:8px 0;line-height:1.2}
+h2{font-size:clamp(18px,3.5vw,22px);line-height:1.45;margin:0 0 20px}
+p{color:var(--mut);line-height:1.6;margin:0 0 14px}
+.hero{text-align:center}
+.emoji{font-size:58px;animation:fl 3s ease-in-out infinite}
+@keyframes fl{50%{transform:translateY(-8px)}}
+.info{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:20px 0}
+.info div{background:var(--soft);border:1px solid var(--bd);border-radius:14px;padding:14px 8px;font-size:13px;color:var(--mut)}
+.info b{display:block;font-size:22px;color:var(--tx)}
+.topics{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:20px}
+.chip{background:var(--soft);border:1px solid var(--bd);border-radius:99px;padding:6px 14px;font-size:13px;color:var(--pri);font-weight:600}
+input{width:100%;padding:15px 16px;border-radius:14px;border:2px solid var(--bd);background:var(--soft);color:var(--tx);font-size:16px;margin-bottom:16px;outline:0;transition:.2s}
+input:focus{border-color:var(--pri)}
+button{font-family:inherit;cursor:pointer;border:0;transition:.2s}
+.btn{background:linear-gradient(135deg,var(--pri),var(--pri2));color:#fff;border-radius:14px;padding:15px 28px;font-size:16px;font-weight:700;box-shadow:0 6px 18px rgba(108,76,245,.35)}
+.btn:hover:not(:disabled){transform:translateY(-2px)}
+.btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+.btn.full{width:100%}
+.btn.ghost{background:transparent;color:var(--pri);border:2px solid var(--pri);box-shadow:none}
+.head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.qno{font-size:14px;color:var(--mut);font-weight:600}
+.qno b{color:var(--tx);font-size:18px}
+.ring{position:relative;width:62px;height:62px;flex:none}
+.ring svg{transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:6}
+.ring .bg{stroke:var(--bd)}
+.ring .fg{stroke:var(--ok);stroke-linecap:round;transition:stroke-dashoffset 1s linear,stroke .3s}
+.ring span{position:absolute;inset:0;display:grid;place-items:center;font-weight:800;font-size:18px}
+.ring.low .fg{stroke:var(--bad)}.ring.low span{color:var(--bad);animation:pulse .5s infinite alternate}
+.ring.mid .fg{stroke:var(--warn)}
+@keyframes pulse{to{transform:scale(1.15)}}
+.dots{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:22px}
+.dots i{flex:1;min-width:10px;height:8px;border-radius:6px;background:var(--bd);transition:.3s}
+.dots i.done{background:var(--pri)}.dots i.now{background:var(--pri2);transform:scaleY(1.4)}.dots i.skip{background:var(--warn)}
+.opt{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--soft);color:var(--tx);border:2px solid var(--bd);border-radius:14px;padding:14px 16px;margin-bottom:11px;font-size:16px;font-weight:500;animation:up .35s ease backwards}
+.opt:hover{border-color:var(--pri);transform:translateX(4px)}
+.opt .k{flex:none;width:34px;height:34px;border-radius:10px;background:var(--card);border:2px solid var(--bd);display:grid;place-items:center;font-weight:800;color:var(--pri);font-size:14px}
+.opt.sel{border-color:var(--pri);background:rgba(108,76,245,.13)}
+.opt.sel .k{background:var(--pri);color:#fff;border-color:var(--pri)}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px}
+.hint{font-size:12px;color:var(--mut)}
+.ringbig{position:relative;width:170px;height:170px;margin:6px auto 14px}
+.ringbig svg{transform:rotate(-90deg)}
+.ringbig circle{fill:none;stroke-width:12;stroke-linecap:round}
+.ringbig .bg{stroke:var(--bd)}
+.ringbig .fg{stroke:url(#g);transition:stroke-dashoffset 1.4s ease}
+.ringbig div{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.ringbig b{font-size:40px;line-height:1}.ringbig small{color:var(--mut);font-size:13px}
+.badge{display:inline-block;padding:7px 18px;border-radius:99px;font-weight:700;font-size:14px;margin-bottom:10px}
+.badge.pass{background:rgba(22,163,74,.15);color:var(--ok)}.badge.fail{background:rgba(225,29,72,.15);color:var(--bad)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+.stats div{background:var(--soft);border:1px solid var(--bd);border-radius:14px;padding:12px;text-align:center;font-size:12px;color:var(--mut)}
+.stats b{display:block;font-size:22px;color:var(--tx)}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.tabs{display:flex;gap:8px;margin-bottom:12px}
+.tab{background:var(--soft);color:var(--mut);border:1px solid var(--bd);border-radius:99px;padding:8px 16px;font-weight:600;font-size:13px}
+.tab.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.rev{border:1px solid var(--bd);border-left:5px solid var(--bad);border-radius:14px;padding:14px;margin-bottom:10px;background:var(--soft);font-size:14px;line-height:1.55}
+.rev.r{border-left-color:var(--ok)}.rev.s{border-left-color:var(--warn)}
+.ok{color:var(--ok);font-weight:700}.bad{color:var(--bad);font-weight:700}.wn{color:var(--warn);font-weight:700}
+.conf{position:fixed;top:-30px;font-size:24px;animation:fall linear forwards;pointer-events:none;z-index:99}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- START -->
+<div id="start" class="card hero">
+  <div class="emoji">🤖</div>
+  <h1><span class="grad">AI & Prompt Engineering</span><br>Challenge</h1>
+  <p>Test your knowledge of AI history and the RCTF prompt framework.</p>
+  <div class="topics"><span class="chip">🧠 Alan Turing</span><span class="chip">💡 John McCarthy</span><span class="chip">🎯 RCTF Format</span><span class="chip">✍️ Prompt Engineering</span></div>
+  <div class="info"><div><b>20</b>Questions</div><div><b>30s</b>Per question</div><div><b>1</b>Mark each</div><div><b>PDF</b>Mark sheet</div></div>
+  <input id="name" placeholder="👤 Enter your full name" maxlength="50" autocomplete="name">
+  <button class="btn full" onclick="startQuiz()">Start the Test →</button>
+  <p class="hint" style="margin-top:14px">Tip: use keys <b>A–D</b> to answer and <b>Enter</b> for next. You can change your answer before the timer ends.</p>
+</div>
+
+<!-- QUIZ -->
+<div id="quiz" class="card hide">
+  <div class="head">
+    <div class="qno">Question<br><b id="qn"></b></div>
+    <div class="qno" style="text-align:center">Answered<br><b id="ac">0</b></div>
+    <div class="ring" id="ring"><svg width="62" height="62"><circle class="bg" cx="31" cy="31" r="26"/><circle class="fg" id="fg" cx="31" cy="31" r="26" stroke-dasharray="163.4" stroke-dashoffset="0"/></svg><span id="tm">30</span></div>
+  </div>
+  <div class="dots" id="dots"></div>
+  <h2 id="qt"></h2>
+  <div id="opts"></div>
+  <div class="foot"><span class="hint">⌨️ A / B / C / D · Enter = Next</span><button class="btn" id="nx" onclick="next()">Next →</button></div>
+</div>
+
+<!-- RESULT -->
+<div id="result" class="hide">
+  <div class="card hero">
+    <h1>Test Completed 🎉</h1>
+    <p id="who"></p>
+    <div class="ringbig"><svg width="170" height="170"><defs><linearGradient id="g"><stop offset="0" stop-color="#6c4cf5"/><stop offset="1" stop-color="#ec4899"/></linearGradient></defs><circle class="bg" cx="85" cy="85" r="74"/><circle class="fg" id="rf" cx="85" cy="85" r="74" stroke-dasharray="465" stroke-dashoffset="465"/></svg><div><b id="sc"></b><small id="pc"></small></div></div>
+    <span class="badge" id="bd"></span>
+    <p id="msg"></p>
+    <div class="stats"><div><b id="s1" class="ok"></b>Correct</div><div><b id="s2" class="bad"></b>Wrong</div><div><b id="s3" class="wn"></b>Skipped</div></div>
+    <div class="row"><button class="btn" onclick="downloadPDF()">⬇ Download Marks (PDF)</button><button class="btn ghost" onclick="location.reload()">↻ Retake</button></div>
+  </div>
+  <div class="card"><h2>📋 Answer Review</h2>
+    <div class="tabs"><button class="tab on" onclick="filt('all',this)">All</button><button class="tab" onclick="filt('wrong',this)">Mistakes only</button></div>
+    <div id="review"></div></div>
+</div>
+
+</div>
+
+<script>
+const TIME=30, CIRC=163.4;
+const Q=[
+["Who proposed the famous 'Turing Test' to judge machine intelligence?",["Alan Turing","John McCarthy","Marvin Minsky","Claude Shannon"],0],
+["Who coined the term 'Artificial Intelligence' in 1955?",["Alan Turing","John McCarthy","Geoffrey Hinton","Elon Musk"],1],
+["What was the original name of the Turing Test?",["The Logic Game","The Imitation Game","The Chat Challenge","The Robot Trial"],1],
+["Which 1950 paper by Alan Turing begins with the question 'Can machines think?'",["Computing Machinery and Intelligence","On Computable Numbers","The Chemical Basis of Morphogenesis","A Mathematical Theory of Communication"],0],
+["The 1956 Dartmouth Workshop, the birthplace of AI as a field, was organised by John McCarthy and which others?",["Minsky, Rochester, Shannon","Jobs, Wozniak, Gates","Hinton, LeCun, Bengio","Page, Brin, Musk"],0],
+["Which programming language, created by John McCarthy in 1958, became popular for AI research?",["Python","LISP","Java","C++"],1],
+["Alan Turing is best known in WWII for helping to break which machine's codes?",["Lorenz","Enigma","Purple","Colossus"],1],
+["What does RCTF stand for in prompt engineering?",["Role, Context, Task, Format","Rules, Code, Test, Feedback","Read, Create, Train, Fix","Result, Check, Tune, Finish"],0],
+["In RCTF, what does the 'Role' define?",["The output length","The persona the AI should adopt","The AI model version","The file type"],1],
+["In RCTF, which element gives background information and the situation?",["Role","Context","Task","Format"],1],
+["In RCTF, which element states exactly what you want the AI to do?",["Role","Context","Task","Format"],2],
+["In RCTF, which element specifies how the answer should be structured (table, bullets, JSON)?",["Role","Context","Task","Format"],3],
+["Which prompt follows RCTF best?",["Write something about marketing","You are a digital marketer. Context: a Kochi gym is launching. Task: write 3 Instagram captions. Format: numbered list.","Marketing captions please","Tell me everything about gyms"],1],
+["What is 'prompt engineering'?",["Building computer hardware","Designing clear inputs to get better outputs from AI models","Training a model from scratch","Writing antivirus software"],1],
+["Giving the AI a few examples inside the prompt is called:",["Zero-shot prompting","Few-shot prompting","Fine-tuning","Overfitting"],1],
+["Asking the AI to 'think step by step' is known as:",["Chain-of-thought prompting","Random prompting","Cold prompting","Token pruning"],0],
+["When an AI confidently produces false or made-up information, it is called:",["Hallucination","Compilation","Encryption","Debugging"],0],
+["In LLM settings, a higher 'temperature' generally makes output:",["More deterministic","More random and creative","Shorter","Faster"],1],
+["What does LLM stand for?",["Large Language Model","Long Learning Machine","Linear Logic Method","Local Language Module"],0],
+["Which early chatbot (1966) was created by Joseph Weizenbaum?",["ELIZA","Siri","Alexa","Watson"],0]
+];
+const $=id=>document.getElementById(id), L='ABCD';
+let order=[],cur=0,ans=[],timer=null,left=TIME,uname='',total=Q.length;
+
+function startQuiz(){
+  uname=$('name').value.trim();
+  if(!uname){$('name').focus();$('name').style.borderColor='var(--bad)';return;}
+  order=Q.map(q=>{const idx=q[1].map((_,i)=>i).sort(()=>Math.random()-.5);return{t:q[0],o:idx.map(i=>q[1][i]),c:idx.indexOf(q[2])};});
+  ans=Array(total).fill(null);cur=0;
+  $('start').classList.add('hide');$('quiz').classList.remove('hide');
+  show();
+}
+function dots(){
+  $('dots').innerHTML=order.map((_,i)=>`<i class="${i===cur?'now':i<cur?(ans[i]===null?'skip':'done'):''}"></i>`).join('');
+  $('ac').textContent=ans.filter(a=>a!==null).length+'/'+total;
+}
+function show(){
+  const q=order[cur];
+  $('qn').textContent=`${cur+1} / ${total}`;
+  $('qt').textContent=q.t;
+  $('nx').textContent=cur===total-1?'Finish ✓':'Next →';
+  $('opts').innerHTML='';
+  q.o.forEach((t,i)=>{
+    const b=document.createElement('button');
+    b.className='opt'+(ans[cur]===i?' sel':'');b.style.animationDelay=i*60+'ms';
+    b.innerHTML=`<span class="k">${L[i]}</span><span>${t}</span>`;
+    b.onclick=()=>pick(i);$('opts').appendChild(b);
+  });
+  dots();left=TIME;draw(true);
+  clearInterval(timer);
+  timer=setInterval(()=>{left--;draw();if(left<=0)next();},1000);
+}
+function draw(reset){
+  $('tm').textContent=left;
+  const r=$('ring');r.className='ring'+(left<=5?' low':left<=10?' mid':'');
+  const fg=$('fg');
+  if(reset){fg.style.transition='none';fg.style.strokeDashoffset=0;void fg.getBoundingClientRect();fg.style.transition='';}
+  fg.style.strokeDashoffset=CIRC*(1-left/TIME);
+}
+function pick(i){
+  ans[cur]=i;
+  [...$('opts').children].forEach((b,j)=>b.classList.toggle('sel',j===i));
+  dots();
+}
+function next(){
+  clearInterval(timer);cur++;
+  if(cur>=total)return finish();
+  show();
+}
+const score=()=>order.reduce((s,q,i)=>s+(ans[i]===q.c?1:0),0);
+const gradeOf=p=>p>=90?'A+ (Outstanding)':p>=80?'A (Excellent)':p>=70?'B (Very Good)':p>=60?'C (Good)':p>=50?'D (Pass)':'F (Needs Improvement)';
+
+function finish(){
+  $('quiz').classList.add('hide');$('result').classList.remove('hide');
+  const s=score(),sk=ans.filter(a=>a===null).length,p=Math.round(s/total*100);
+  $('who').textContent=`${uname} · ${new Date().toLocaleDateString()}`;
+  $('sc').textContent=`${s}/${total}`;$('pc').textContent=p+'%';
+  $('s1').textContent=s;$('s2').textContent=total-s-sk;$('s3').textContent=sk;
+  $('bd').textContent=(p>=50?'✅ PASS · ':'❌ FAIL · ')+'Grade '+gradeOf(p);
+  $('bd').className='badge '+(p>=50?'pass':'fail');
+  $('msg').textContent=p>=90?'Brilliant! You really know your AI.':p>=70?'Great job! Just a little more practice.':p>=50?'Good effort. Review the mistakes below.':'Do not give up! Review the answers and try again.';
+  setTimeout(()=>$('rf').style.strokeDashoffset=465*(1-s/total),200);
+  if(p>=70)confetti();
+  renderRev('all');window.scrollTo({top:0,behavior:'smooth'});
+}
+function renderRev(f){
+  $('review').innerHTML=order.map((q,i)=>{
+    const a=ans[i],r=a===q.c;if(f==='wrong'&&r)return'';
+    return `<div class="rev ${r?'r':a===null?'s':''}"><b>Q${i+1}. ${q.t}</b><br>
+    Your answer: <span class="${r?'ok':a===null?'wn':'bad'}">${a===null?'Not answered (time out)':q.o[a]}</span> ${r?'✓':''}
+    ${r?'':`<br>Correct answer: <span class="ok">${q.o[q.c]}</span>`}</div>`;
+  }).join('')||'<p>🎉 No mistakes. Perfect score!</p>';
+}
+function filt(f,el){document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));el.classList.add('on');renderRev(f);}
+function confetti(){
+  const e=['🎉','✨','🎊','⭐','💜'];
+  for(let i=0;i<40;i++){const c=document.createElement('div');c.className='conf';c.textContent=e[i%5];
+    c.style.left=Math.random()*100+'vw';c.style.animationDuration=2+Math.random()*2.5+'s';c.style.animationDelay=Math.random()+'s';
+    document.body.appendChild(c);setTimeout(()=>c.remove(),6000);}
+}
+function downloadPDF(){
+  const {jsPDF}=window.jspdf,d=new jsPDF({unit:'mm',format:'a4'});
+  const s=score(),sk=ans.filter(a=>a===null).length,p=Math.round(s/total*100),W=178;
+  d.setFillColor(108,76,245);d.rect(0,0,210,38,'F');
+  d.setFillColor(236,72,153);d.rect(0,38,210,3,'F');
+  d.setTextColor(255);d.setFont('helvetica','bold');d.setFontSize(20);
+  d.text('AI & Prompt Engineering Quiz',15,18);
+  d.setFontSize(12);d.setFont('helvetica','normal');d.text('Official Mark Sheet',15,28);
+  d.setTextColor(30);d.setFontSize(12);
+  d.setFont('helvetica','bold');d.text('Student:',15,54);d.setFont('helvetica','normal');d.text(uname,40,54);
+  d.setFont('helvetica','bold');d.text('Date:',120,54);d.setFont('helvetica','normal');d.text(new Date().toLocaleString(),135,54);
+  d.setDrawColor(220);d.setFillColor(247,245,255);d.roundedRect(15,62,180,28,3,3,'FD');
+  const box=(x,l,v,c)=>{d.setFontSize(9);d.setTextColor(110);d.text(l,x,70);d.setFontSize(15);d.setFont('helvetica','bold');d.setTextColor(...c);d.text(String(v),x,80);};
+  box(22,'SCORE',`${s} / ${total}`,[108,76,245]);
+  box(62,'PERCENTAGE',p+'%',[30,30,30]);
+  box(105,'GRADE',gradeOf(p).split(' ')[0],[30,30,30]);
+  box(135,'RESULT',p>=50?'PASS':'FAIL',p>=50?[22,163,74]:[225,29,72]);
+  box(168,'SKIPPED',sk,[245,158,11]);
+  let y=102;d.setFontSize(11);d.setTextColor(30);d.text('Answer Details',15,y);y+=7;
+  d.setFontSize(10);
+  order.forEach((q,i)=>{
+    const a=ans[i],r=a===q.c,ql=d.splitTextToSize(`Q${i+1}. ${q.t}`,W);
+    if(y+ql.length*5+16>285){d.addPage();y=20;}
+    d.setFont('helvetica','bold');d.setTextColor(30);d.text(ql,15,y);y+=ql.length*5;
+    d.setFont('helvetica','normal');
+    r?d.setTextColor(22,163,74):d.setTextColor(225,29,72);
+    const al=d.splitTextToSize('Your answer: '+(a===null?'Not answered':q.o[a])+(r?'  [1 mark]':'  [0 mark]'),W);
+    d.text(al,15,y);y+=al.length*5;
+    if(!r){d.setTextColor(22,163,74);d.text(d.splitTextToSize('Correct answer: '+q.o[q.c],W),15,y);y+=5;}
+    y+=4;
+  });
+  const n=d.getNumberOfPages();
+  for(let i=1;i<=n;i++){d.setPage(i);d.setFontSize(8);d.setTextColor(150);d.text(`Page ${i} of ${n}`,105,292,{align:'center'});}
+  d.save(`Quiz_Marks_${uname.replace(/\s+/g,'_')}.pdf`);
+}
+document.addEventListener('keydown',e=>{
+  if(!$('start').classList.contains('hide')){if(e.key==='Enter')startQuiz();return;}
+  if($('quiz').classList.contains('hide'))return;
+  const k=e.key.toUpperCase();
+  if(L.includes(k)&&k.length===1)pick(L.indexOf(k));
+  else if(e.key==='Enter')next();
+});
+</script>
+</body>
+</html>
